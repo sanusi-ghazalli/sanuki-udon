@@ -1,6 +1,6 @@
 # Sanuki Udon: history, craft, recipe and shop finder v1.0
 
-A responsive one-page site for discover the thousand-year heritage behind Japan’s most celebrated thick wheat noodle—renowned for its springy chew (koshi), silky surface, and glossy sheen. 
+A responsive one-page info site for discover the thousand-year heritage behind Japan’s most celebrated thick wheat noodle—renowned for its springy chew (koshi), silky surface, and glossy sheen. 
 Learn to cook it to perfection at home or locate authentic dine-in bowls and packets near you. 
 
 **Live site:** https://sanusi-ghazalli.github.io/sanuki-udon/
