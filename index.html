@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.basemaps.cartocdn.com; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="description" content="Sanuki udon history, an interactive cooking guide with timer, videos and a Kuala Lumpur shop map." />
+  <meta name="theme-color" content="#122542" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E🍜%3C/text%3E%3C/svg%3E" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sanuki Udon — History, Craft, Recipe &amp; Shop Finder</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Noto Serif JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+
+  <!-- Leaflet.js CSS & JS (Zero-API-Key Interactive Map for GitHub Pages) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="antialiased selection:bg-dashiGold/20 selection:text-indigoAi">
+
+  <a href="#history" class="skip-link">Skip to content</a>
+
+  <!-- Toast Notification Container (Replaces alert()) -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300 max-w-sm">
+    <div class="bg-indigoDeep text-white px-5 py-3.5 rounded-2xl shadow-elevated flex items-center gap-3 border border-white/10">
+      <span id="toast-icon" class="text-dashiGold text-lg">🍜</span>
+      <p id="toast-msg" class="text-sm font-medium"></p>
+    </div>
+  </div>
+
+  <!-- STICKY GLASSMORPHIC NAVIGATION BAR -->
+  <nav class="sticky top-0 z-40 bg-washi/85 backdrop-blur-md border-b border-indigoAi/10 transition-all">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+        <!-- Brand -->
+        <a href="#top" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-xl bg-indigoAi text-white flex items-center justify-center font-serif font-bold text-lg shadow-sm group-hover:bg-dashiGold transition-colors">
+            讃岐
+          </div>
+          <div>
+            <span class="font-bold text-indigoAi text-lg tracking-tight block leading-none">Sanuki Udon</span>
+            <span class="text-[11px] uppercase tracking-widest text-slate-500 font-semibold">Kagawa Heritage</span>
+          </div>
+        </a>
+
+        <!-- Desktop Links -->
+        <div class="hidden lg:flex items-center gap-1 lg:gap-2">
+          <a href="#history" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:text-indigoAi hover:bg-indigoAi/5 transition">History &amp; Craft</a>
+          <a href="#cook" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:text-indigoAi hover:bg-indigoAi/5 transition">How to Cook</a>
+          <a href="#video" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:text-indigoAi hover:bg-indigoAi/5 transition">Video Guide</a>
+          <a href="#finder" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:text-indigoAi hover:bg-indigoAi/5 transition">Find Shops &amp; Map</a>
+          <a href="#buy" class="ml-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigoAi text-white hover:bg-indigoDeep shadow-sm transition">Buy Packets</a>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" aria-label="Toggle Menu" aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden p-2.5 rounded-xl text-indigoAi hover:bg-indigoAi/10 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path id="menu-icon-open" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            <path id="menu-icon-close" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-washi border-b border-indigoAi/10 px-4 pt-2 pb-5 space-y-1.5 shadow-lg">
+      <a href="#history" class="mobile-link block px-4 py-3 rounded-xl text-base font-semibold text-slate-800 hover:bg-indigoAi/5">History &amp; Craft</a>
+      <a href="#cook" class="mobile-link block px-4 py-3 rounded-xl text-base font-semibold text-slate-800 hover:bg-indigoAi/5">How to Cook (Interactive)</a>
+      <a href="#video" class="mobile-link block px-4 py-3 rounded-xl text-base font-semibold text-slate-800 hover:bg-indigoAi/5">Video Tutorial</a>
+      <a href="#finder" class="mobile-link block px-4 py-3 rounded-xl text-base font-semibold text-slate-800 hover:bg-indigoAi/5">Find Shops &amp; Map</a>
+      <a href="#buy" class="mobile-link block px-4 py-3 rounded-xl text-base font-semibold bg-indigoAi text-white text-center mt-2">Buy Sanuki Udon Packets</a>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <header id="top" class="relative overflow-hidden bg-gradient-to-br from-indigoDeep via-indigoAi to-[#274C7E] text-white rounded-b-[2.5rem] sm:rounded-b-[3.5rem] shadow-elevated">
+    <!-- Decorative Japanese Kanji Watermark -->
+    <div aria-hidden="true" class="pointer-events-none select-none absolute -right-10 -bottom-16 font-serif font-bold text-[15rem] sm:text-[22rem] text-white/[0.04] leading-none">
+      讃岐
+    </div>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 section-pad lg:py-28 relative z-10">
+      <div class="grid lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 text-xs sm:text-sm font-semibold tracking-wide text-amber-200">
+            <span>🇯🇵</span>
+            <span>Kagawa Prefecture · Japan’s “Udon Kingdom”</span>
+          </div>
+
+          <h1 class="font-serif fluid-h1 font-bold tracking-tight leading-[1.15]">
+            The Art &amp; Soul of <span class="text-amber-300">Sanuki Udon</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-200 max-w-2xl leading-relaxed">
+            Discover the thousand-year heritage behind Japan’s most celebrated thick wheat noodle—renowned for its springy chew (<em>koshi</em>), silky surface, and glossy sheen. Learn to cook it to perfection at home or locate authentic dine-in bowls and packets near you.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 sm:gap-4 pt-2">
+            <a href="#cook" class="px-6 py-3.5 rounded-2xl bg-dashiGold hover:bg-amber-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-amber-900/20 transition transform hover:-translate-y-0.5">
+              Start Cooking Guide
+            </a>
+            <a href="#finder" class="px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-white font-semibold text-sm sm:text-base transition">
+              Find Nearby Shops &amp; Packets
+            </a>
+          </div>
+        </div>
+
+        <!-- Hero Right Visual Card -->
+        <div class="lg:col-span-5">
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-white/15 pb-4 mb-5">
+              <div>
+                <p class="text-xs uppercase tracking-widest text-amber-300 font-semibold">Kagawa Prefecture</p>
+                <p class="font-serif text-xl font-bold mt-0.5">Udon Kingdom By The Numbers</p>
+              </div>
+              <!-- Custom SVG Bowl Illustration -->
+              <svg class="w-12 h-12 text-amber-300 shrink-0" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M10 28h44c0 13.255-9.85 24-22 24S10 41.255 10 28z" fill="rgba(251, 191, 36, 0.15)" />
+                <path d="M22 52h20" stroke-linecap="round" />
+                <path d="M16 20c4-4 8 4 12 0s8 4 12 0 8 4 8 0" stroke-linecap="round" />
+                <path d="M14 12l38 8M14 16l38 4" stroke-linecap="round" opacity="0.8" />
+              </svg>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="bg-indigoDeep/50 rounded-2xl p-3.5 border border-white/10">
+                <div class="text-2xl sm:text-3xl font-extrabold text-amber-300">~800</div>
+                <div class="text-xs text-slate-300 mt-1">Udon Shops in Kagawa</div>
+              </div>
+              <div class="bg-indigoDeep/50 rounded-2xl p-3.5 border border-white/10">
+                <div class="text-2xl sm:text-3xl font-extrabold text-amber-300">7×</div>
+                <div class="text-xs text-slate-300 mt-1">National Consumption</div>
+              </div>
+              <div class="bg-indigoDeep/50 rounded-2xl p-3.5 border border-white/10">
+                <div class="text-2xl sm:text-3xl font-extrabold text-amber-300">3</div>
+                <div class="text-xs text-slate-300 mt-1">Pure Ingredients</div>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-300 mt-5 leading-relaxed">
+              Formerly known as <strong>Sanuki Province</strong>, Kagawa’s sunny Seto Inland climate, prized wheat, and historic salt fields created the ideal conditions for noodle mastery.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SECTION 1: HISTORY & CRAFT -->
+  <section id="history" class="section-pad">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="reveal max-w-3xl">
+        <span class="text-xs font-bold uppercase tracking-widest text-dashiGold">01 · Heritage &amp; Craftsmanship</span>
+        <h2 class="font-serif fluid-h2 font-bold text-indigoAi mt-2">What Makes Sanuki Udon Extraordinary?</h2>
+        <p class="text-slate-600 mt-4 text-base sm:text-lg leading-relaxed">
+          Originating in Kagawa Prefecture (historically Sanuki Province) on Shikoku Island, Sanuki udon is celebrated across Japan for its square-cut edges and unmistakable bite.
+        </p>
+      </div>
+
+      <!-- The Three Defining Qualities (Interactive Cards) -->
+      <div class="reveal grid md:grid-cols-3 gap-6 mt-10">
+        <div class="group bg-white rounded-3xl p-7 shadow-soft border border-indigoAi/5 hover:border-dashiGold/40 hover:shadow-elevated transition-all duration-300">
+          <div class="flex items-center justify-between mb-4">
+            <span class="w-12 h-12 rounded-2xl bg-indigoAi/10 text-indigoAi font-serif font-bold text-xl flex items-center justify-center group-hover:bg-indigoAi group-hover:text-white transition-colors">
+              コシ
+            </span>
+            <span class="text-xs font-bold uppercase tracking-wider text-dashiGold bg-dashiLight px-3 py-1 rounded-full">Elasticity</span>
+          </div>
+          <h3 class="text-xl font-bold text-indigoAi">Koshi (Firm Chew)</h3>
+          <p class="text-slate-600 text-sm mt-2.5 leading-relaxed">
+            More than simple hardness, <em>koshi</em> is a resilient, springy bounce that resists your teeth before yielding cleanly—achieved through high-hydration dough and traditional foot-kneading.
+          </p>
+        </div>
+
+        <div class="group bg-white rounded-3xl p-7 shadow-soft border border-indigoAi/5 hover:border-dashiGold/40 hover:shadow-elevated transition-all duration-300">
+          <div class="flex items-center justify-between mb-4">
+            <span class="w-12 h-12 rounded-2xl bg-indigoAi/10 text-indigoAi font-serif font-bold text-xl flex items-center justify-center group-hover:bg-indigoAi group-hover:text-white transition-colors">
+              肌
+            </span>
+            <span class="text-xs font-bold uppercase tracking-wider text-dashiGold bg-dashiLight px-3 py-1 rounded-full">Smoothness</span>
+          </div>
+          <h3 class="text-xl font-bold text-indigoAi">Hada (Silky Surface)</h3>
+          <p class="text-slate-600 text-sm mt-2.5 leading-relaxed">
+            A supple, velvety exterior that glides effortlessly down the throat (<em>nodogoshi</em>) while holding onto savory bonito and kelp dashi broth with every slurp.
+          </p>
+        </div>
+
+        <div class="group bg-white rounded-3xl p-7 shadow-soft border border-indigoAi/5 hover:border-dashiGold/40 hover:shadow-elevated transition-all duration-300">
+          <div class="flex items-center justify-between mb-4">
+            <span class="w-12 h-12 rounded-2xl bg-indigoAi/10 text-indigoAi font-serif font-bold text-xl flex items-center justify-center group-hover:bg-indigoAi group-hover:text-white transition-colors">
+              艶
+            </span>
+            <span class="text-xs font-bold uppercase tracking-wider text-dashiGold bg-dashiLight px-3 py-1 rounded-full">Luster</span>
+          </div>
+          <h3 class="text-xl font-bold text-indigoAi">Tsuya (Glossy Sheen)</h3>
+          <p class="text-slate-600 text-sm mt-2.5 leading-relaxed">
+            Freshly boiled Sanuki udon gleams with a translucent, pearl-white sheen—the visual hallmark of properly rested gluten networks and precise boiling.
+          </p>
+        </div>
+      </div>
+
+      <!-- History Narrative & 3 Pure Ingredients -->
+      <div class="reveal grid lg:grid-cols-12 gap-8 mt-10">
+        <!-- Historical Timeline Story -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-7 sm:p-9 shadow-soft border border-indigoAi/5 space-y-5">
+          <h3 class="font-serif text-2xl font-bold text-indigoAi">Over 1,000 Years of Noodle Lore</h3>
+          <div class="space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed">
+            <div class="flex gap-4">
+              <div class="flex flex-col items-center">
+                <span class="w-3 h-3 rounded-full bg-dashiGold mt-1.5"></span>
+                <span class="w-0.5 flex-1 bg-indigoAi/15 my-1"></span>
+              </div>
+              <div>
+                <h4 class="font-bold text-indigoAi">9th Century · The Legend of Monk Kūkai</h4>
+                <p class="mt-1">Local legend traces Sanuki udon back over a millennium to the revered Buddhist monk <strong>Kūkai (Kōbō-Daishi)</strong>, a native of Sanuki Province who is said to have brought wheat-noodle making techniques back from Tang-dynasty China in 806 AD to nourish his homeland.</p>
+              </div>
+            </div>
+
+            <div class="flex gap-4">
+              <div class="flex flex-col items-center">
+                <span class="w-3 h-3 rounded-full bg-dashiGold mt-1.5"></span>
+                <span class="w-0.5 flex-1 bg-indigoAi/15 my-1"></span>
+              </div>
+              <div>
+                <h4 class="font-bold text-indigoAi">Edo Period · Sanuki’s Golden Trio</h4>
+                <p class="mt-1">Kagawa’s warm, low-rainfall climate fostered thriving harvests of <strong>wheat</strong>, coastal <strong>salt</strong> pans along the Seto Inland Sea, and rich <strong>soy sauce</strong> brewing—turning udon from a festival delicacy into daily comfort food.</p>
+              </div>
+            </div>
+
+            <div class="flex gap-4">
+              <div class="flex flex-col items-center">
+                <span class="w-3 h-3 rounded-full bg-indigoAi mt-1.5"></span>
+              </div>
+              <div>
+                <h4 class="font-bold text-indigoAi">Modern Era · “Udon Tourism” Capital</h4>
+                <p class="mt-1">Today, Kagawa boasts roughly 800 specialty udon shops—from self-serve <em>seimenjo</em> noodle mills to counter-side dining—with per-capita udon consumption seven times Japan’s national average.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Simple Ingredients & Ashibumi Craft -->
+        <div class="lg:col-span-5 bg-indigoAi text-white rounded-3xl p-7 sm:p-9 shadow-soft flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-amber-300">Minimalist Alchemy</span>
+            <h3 class="font-serif text-2xl font-bold mt-1">Only Three Ingredients</h3>
+            <p class="text-slate-200 text-sm mt-2 leading-relaxed">
+              Authentic Sanuki udon contains zero eggs or oil—relying entirely on ratio, resting time, and craftsmanship.
+            </p>
+
+            <div class="space-y-3 mt-6">
+              <div class="bg-white/10 rounded-2xl p-4 flex items-center gap-4 border border-white/10">
+                <span class="text-2xl">🌾</span>
+                <div>
+                  <div class="font-bold text-white">Medium-Protein Wheat Flour</div>
+                  <div class="text-xs text-slate-300">Gives tenderness balanced with elastic strength</div>
+                </div>
+              </div>
+              <div class="bg-white/10 rounded-2xl p-4 flex items-center gap-4 border border-white/10">
+                <span class="text-2xl">🧂</span>
+                <div>
+                  <div class="font-bold text-white">Setouchi Sea Salt</div>
+                  <div class="text-xs text-slate-300">Tightens gluten bonds; adjusted seasonally by temperature</div>
+                </div>
+              </div>
+              <div class="bg-white/10 rounded-2xl p-4 flex items-center gap-4 border border-white/10">
+                <span class="text-2xl">💧</span>
+                <div>
+                  <div class="font-bold text-white">Pure Soft Water</div>
+                  <div class="text-xs text-slate-300">High hydration (~45–50%) for a silky, translucent bite</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-5 border-t border-white/15">
+            <p class="text-xs text-amber-200 font-semibold uppercase tracking-wider">Traditional Technique: Ashibumi (足踏み)</p>
+            <p class="text-xs text-slate-200 mt-1 leading-relaxed">
+              Artisans wrap the dough in clean cloth or heavy plastic and <strong>tread it rhythmically by foot</strong>, applying gentle body weight to align gluten layers without tearing them.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: INTERACTIVE STEP-BY-STEP COOKING GUIDE -->
+  <section id="cook" class="section-pad bg-washiDark washi-pattern border-y border-indigoAi/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-dashiGold">02 · Interactive Kitchen Companion</span>
+          <h2 class="font-serif fluid-h2 font-bold text-indigoAi mt-2">How to Cook Sanuki Udon Step by Step</h2>
+          <p class="text-slate-600 mt-2 max-w-2xl">
+            Classic <strong>Kake Udon</strong> (hot dashi broth udon) showcases the noodle’s pure texture. Customize your packet type and serving count below—ingredients and timer update automatically.
+          </p>
+        </div>
+
+        <!-- Serving Size Scaler -->
+        <div class="bg-white p-2 rounded-2xl shadow-soft border border-indigoAi/10 inline-flex items-center gap-1 self-start">
+          <span class="text-xs font-bold text-slate-500 px-3">Servings:</span>
+          <button type="button" data-servings="1" class="serving-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-indigoAi text-white transition">1× Bowl</button>
+          <button type="button" data-servings="2" class="serving-btn px-3.5 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-indigoAi/5 transition">2×</button>
+          <button type="button" data-servings="3" class="serving-btn px-3.5 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-indigoAi/5 transition">3×</button>
+          <button type="button" data-servings="4" class="serving-btn px-3.5 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-indigoAi/5 transition">4×</button>
+        </div>
+      </div>
+
+      <!-- Noodle Type Tabs -->
+      <div class="reveal mt-8">
+        <div class="inline-flex flex-wrap gap-2 bg-white/80 p-2 rounded-2xl border border-indigoAi/10 shadow-sm">
+          <button type="button" data-type="frozen" class="noodle-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-dashiGold text-white shadow-sm transition">
+            ❄️ Frozen Sanuki Udon (2:00)
+          </button>
+          <button type="button" data-type="precooked" class="noodle-tab px-4 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-indigoAi/5 transition">
+            📦 Pre-Cooked Packet (2:30)
+          </button>
+          <button type="button" data-type="semidried" class="noodle-tab px-4 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-indigoAi/5 transition">
+            🌾 Semi-Dried Artisan (10:00)
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Cooking Grid -->
+      <div class="reveal grid lg:grid-cols-12 gap-8 mt-8">
+        <!-- Left Column: Scaled Ingredients & Built-in Boil Timer -->
+        <div class="lg:col-span-5 space-y-6">
+          <!-- Ingredients Card -->
+          <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-soft border border-indigoAi/5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+              <h3 class="font-bold text-lg text-indigoAi">Ingredients (<span id="serving-label">1 Serving</span>)</h3>
+              <span class="text-xs font-semibold text-slate-400">Tap to check off</span>
+            </div>
+
+            <ul id="ingredients-list" class="mt-4 space-y-3 text-sm sm:text-base">
+              <!-- Populated dynamically via JS -->
+            </ul>
+          </div>
+
+          <!-- Interactive Boil Countdown Timer -->
+          <div class="bg-indigoDeep text-white rounded-3xl p-6 sm:p-7 shadow-elevated relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-amber-300">Precision Boil Timer</span>
+                <p id="timer-mode-label" class="text-sm text-slate-300 mt-0.5">Frozen Sanuki Udon · Al Dente</p>
+              </div>
+              <span class="text-2xl">⏱️</span>
+            </div>
+
+            <div id="timer-display" class="font-mono text-5xl sm:text-6xl font-extrabold tracking-tight text-center my-6 text-white">
+              02:00
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <button id="timer-start" type="button" class="py-3 px-4 rounded-xl bg-dashiGold hover:bg-amber-500 text-white font-bold text-sm transition shadow-md">
+                Start
+              </button>
+              <button id="timer-pause" type="button" class="py-3 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm transition">
+                Pause
+              </button>
+              <button id="timer-reset" type="button" class="py-3 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-semibold text-sm transition">
+                Reset
+              </button>
+            </div>
+            <p class="text-xs text-slate-300 text-center mt-4">
+              Tip: Never overcook! Sanuki udon should stay springy and firm.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Column: Step-by-Step Instructions & Serving Variations -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-soft border border-indigoAi/5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+              <div>
+                <h3 class="font-bold text-xl text-indigoAi">Step-by-Step Method</h3>
+                <p id="method-subtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">Prep: 5 mins · Cook: 2 mins · Best restaurant-grade texture</p>
+              </div>
+              <button id="reset-steps-btn" type="button" class="text-xs font-semibold text-indigoAi hover:text-dashiGold underline">
+                Reset checks
+              </button>
+            </div>
+
+            <div id="steps-container" class="space-y-4">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+
+          <!-- Pro Tips & Cold Bukkake Variation -->
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl p-5 shadow-soft border border-indigoAi/5">
+              <div class="flex items-center gap-2.5 font-bold text-indigoAi text-base">
+                <span>❄️</span>
+                <h4>Cold Bukkake Variation</h4>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                For hot tropical weather, drain cooked noodles and plunge them immediately into an <strong>ice-water bath</strong> for 30 seconds to tighten the <em>koshi</em> chew. Drain well and pour concentrated chilled dashi over top with grated ginger and lime.
+              </p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-soft border border-indigoAi/5">
+              <div class="flex items-center gap-2.5 font-bold text-indigoAi text-base">
+                <span>⚡</span>
+                <h4>Quick Microwave Option</h4>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                Using shelf-stable pre-cooked Sanuki udon packets? Place noodles in a microwave-safe bowl with 1 tbsp water, cover loosely, and heat at <strong>500W–600W for 2 minutes 30 seconds</strong> while warming your dashi broth separately.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: VIDEO TUTORIAL -->
+  <section id="video" class="section-pad">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-dashiGold">03 · Visual Demonstration</span>
+          <h2 class="font-serif fluid-h2 font-bold text-indigoAi mt-2">Watch Sanuki Udon Craft &amp; Cooking</h2>
+          <p class="text-slate-600 mt-2 max-w-2xl">
+            See traditional Kagawa noodle making and home Kake Udon preparation in action. Switch between curated videos or paste any YouTube link below.
+          </p>
+        </div>
+
+        <!-- Preset Video Switcher -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-vid="5p3s0i4m2gY" class="vid-preset-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigoAi text-white transition">
+            🍜 Kagawa Udon Craft
+          </button>
+          <button type="button" data-vid="d-4aN7b5g1w" class="vid-preset-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white border border-indigoAi/15 text-slate-700 hover:border-indigoAi transition">
+            🥢 Homemade Udon Guide
+          </button>
+        </div>
+      </div>
+
+      <!-- Responsive 16:9 Video Frame -->
+      <div class="reveal bg-white p-3 sm:p-4 rounded-3xl shadow-elevated border border-indigoAi/10">
+        <div class="relative w-full pb-[56.25%] rounded-2xl overflow-hidden bg-slate-900">
+          <iframe
+            id="udon-video-iframe"
+            class="absolute inset-0 w-full h-full border-0"
+            src="https://www.youtube-nocookie.com/embed/5p3s0i4m2gY?rel=0"
+            title="Sanuki Udon Craft and Recipe Video"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+          </iframe>
+        </div>
+
+        <!-- Custom Video URL Loader -->
+        <div class="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 px-1">
+          <p class="text-xs text-slate-500">
+            Want to watch a specific YouTube tutorial? Paste a YouTube URL or Video ID:
+          </p>
+          <div class="flex items-center gap-2">
+            <input
+              id="custom-video-input"
+              type="text"
+              placeholder="e.g. https://youtu.be/... or Video ID"
+              class="w-full sm:w-64 px-3.5 py-2 rounded-xl text-xs sm:text-sm bg-washi border border-indigoAi/15 focus:outline-none focus:border-indigoAi"
+            />
+            <button
+              id="load-video-btn"
+              type="button"
+              class="px-4 py-2 rounded-xl bg-indigoAi hover:bg-indigoDeep text-white text-xs sm:text-sm font-bold shrink-0 transition">
+              Load Video
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: INTERACTIVE MAP & AROUND YOU FINDER -->
+  <section id="finder" class="section-pad bg-washiDark washi-pattern border-t border-indigoAi/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="reveal flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-dashiGold">04 · Local Discovery</span>
+          <h2 class="font-serif fluid-h2 font-bold text-indigoAi mt-2">Find Sanuki Udon Around You</h2>
+          <p class="text-slate-600 mt-2 max-w-2xl">
+            Explore authentic <strong>dine-in Sanuki udon restaurants</strong> and <strong>specialty grocers stocking udon packets</strong> across Kuala Lumpur, or use live GPS to calculate distance from your current spot.
+          </p>
+        </div>
+
+        <!-- Geolocation & Filter Controls -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="locate-me-btn"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-dashiGold hover:bg-amber-500 text-white font-bold text-sm shadow-sm transition">
+            <span>📍</span>
+            <span>Use My Location</span>
+          </button>
+          <button
+            id="reset-map-btn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-indigoAi border border-indigoAi/15 font-semibold text-sm transition">
+            Reset KL View
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="reveal flex flex-wrap gap-2 mt-6">
+        <button type="button" data-filter="all" class="map-filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-indigoAi text-white transition">
+          All Locations (6)
+        </button>
+        <button type="button" data-filter="dine-in" class="map-filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-indigoAi/10 hover:border-indigoAi transition">
+          🍜 Dine-In Udon Shops
+        </button>
+        <button type="button" data-filter="retail" class="map-filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-indigoAi/10 hover:border-indigoAi transition">
+          🛒 Buy Packets (Grocers)
+        </button>
+      </div>
+
+      <!-- Map + Interactive Shop List Split Layout -->
+      <div class="reveal grid lg:grid-cols-12 gap-6 mt-6">
+        <!-- Interactive Leaflet Map -->
+        <div class="lg:col-span-7 bg-white p-3 rounded-3xl shadow-elevated border border-indigoAi/10">
+          <div id="udon-map" class="w-full h-[380px] sm:h-[460px] rounded-2xl z-10"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2 px-2 pt-3 text-xs text-slate-500">
+            <div class="flex items-center gap-4">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-indigoAi inline-block"></span> Dine-In Shop</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-dashiGold inline-block"></span> Packet Retailer</span>
+            </div>
+            <span id="location-status">Centered on Kuala Lumpur, Malaysia</span>
+          </div>
+        </div>
+
+        <!-- Directory Cards List -->
+        <div class="lg:col-span-5 space-y-3 max-h-[520px] overflow-y-auto pr-1" id="shop-cards-container">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: BUY PACKETS ONLINE & BUYER'S GUIDE -->
+  <section id="buy" class="section-pad">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="reveal max-w-3xl">
+        <span class="text-xs font-bold uppercase tracking-widest text-dashiGold">05 · Cook At Home</span>
+        <h2 class="font-serif fluid-h2 font-bold text-indigoAi mt-2">Where to Buy a Packet of Sanuki Udon</h2>
+        <p class="text-slate-600 mt-2 text-base">
+          Stock your freezer or pantry with authentic Kagawa-style noodles available locally in Malaysia or via Japanese specialty importers.
+        </p>
+      </div>
+
+      <!-- Product Cards -->
+      <div class="reveal grid md:grid-cols-3 gap-6 mt-10">
+        <!-- Card 1 -->
+        <div class="bg-white rounded-3xl p-7 shadow-soft border border-indigoAi/5 flex flex-col justify-between hover:shadow-elevated transition">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigoAi/10 text-indigoAi">Local Grocer</span>
+              <span class="text-xs font-semibold text-slate-400">220g Pack</span>
+            </div>
+            <h3 class="text-xl font-bold text-indigoAi mt-4">N Shokuhin Sanuki Udon</h3>
+            <p class="text-2xl font-extrabold text-dashiGold mt-2">~RM4.41 <span class="text-xs font-medium text-slate-500">/ 100g</span></p>
+            <p class="text-sm text-slate-600 mt-3 leading-relaxed">
+              Ready-to-cook thick Sanuki noodles with smooth elasticity. Conveniently stocked at <strong>Qra</strong> outlets (Arcoris Mont Kiara &amp; The Campus Ampang).
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100">
+            <a href="https://www.qrafoods.com" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-3 px-4 rounded-xl bg-indigoAi hover:bg-indigoDeep text-white font-bold text-sm transition">
+              Check Qra Availability ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="bg-white rounded-3xl p-7 shadow-soft border-2 border-dashiGold/40 flex flex-col justify-between hover:shadow-elevated transition relative">
+          <span class="absolute -top-3 right-6 bg-dashiGold text-white text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">
+            Artisan Gift Pack
+          </span>
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-dashiLight text-dashiGold">Direct Japan Import</span>
+              <span class="text-xs font-semibold text-slate-400">6 Servings</span>
+            </div>
+            <h3 class="text-xl font-bold text-indigoAi mt-4">Oshoya Sanuki Udon Yugen</h3>
+            <p class="text-2xl font-extrabold text-dashiGold mt-2">~RM151 <span class="text-xs font-medium text-slate-500">/ box</span></p>
+            <p class="text-sm text-slate-600 mt-3 leading-relaxed">
+              Traditional semi-dried Kagawa Sanuki udon crafted for rich wheat aroma, complete with authentic bonito-kelp dashi soup sachets. Ships to Malaysia via Hommi.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100">
+            <a href="https://www.hommi.jp" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-3 px-4 rounded-xl bg-dashiGold hover:bg-amber-500 text-white font-bold text-sm transition">
+              View on Hommi ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="bg-white rounded-3xl p-7 shadow-soft border border-indigoAi/5 flex flex-col justify-between hover:shadow-elevated transition">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigoAi/10 text-indigoAi">Pantry Staple</span>
+              <span class="text-xs font-semibold text-slate-400">5 × 180g</span>
+            </div>
+            <h3 class="text-xl font-bold text-indigoAi mt-4">Sanuki Shokuhin Pre-Cooked</h3>
+            <p class="text-2xl font-extrabold text-dashiGold mt-2">RM18 – RM28 <span class="text-xs font-medium text-slate-500">/ multipack</span></p>
+            <p class="text-sm text-slate-600 mt-3 leading-relaxed">
+              Individually sealed portions ideal for quick weekday meals—ready in 2.5 minutes by stovetop boil or microwave. Found at Isetan, Don Don Donki &amp; Jaya Grocer.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100">
+            <a href="#finder" class="block w-full text-center py-3 px-4 rounded-xl border-2 border-indigoAi text-indigoAi hover:bg-indigoAi hover:text-white font-bold text-sm transition">
+              Locate Nearest Grocer
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Buyer's Cheat Sheet -->
+      <div class="reveal bg-white rounded-3xl p-7 sm:p-9 shadow-soft border border-indigoAi/5 mt-10">
+        <h3 class="font-serif text-2xl font-bold text-indigoAi">Buyer’s Guide: What to Look For on the Packet</h3>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
+          <div>
+            <div class="text-dashiGold font-extrabold text-sm uppercase tracking-wider">1. Frozen (冷凍)</div>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+              <strong>Gold standard for texture.</strong> Flash-frozen right after boiling so moisture stays locked inside. Boil straight from frozen without thawing.
+            </p>
+          </div>
+          <div>
+            <div class="text-dashiGold font-extrabold text-sm uppercase tracking-wider">2. Semi-Dried (半生)</div>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+              <strong>Closest to fresh noodle mills.</strong> Retains ~25% moisture for superior wheat fragrance and springy <em>koshi</em> after a 9–11 minute boil.
+            </p>
+          </div>
+          <div>
+            <div class="text-dashiGold font-extrabold text-sm uppercase tracking-wider">3. Pre-Cooked (ゆで)</div>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+              <strong>Maximum convenience.</strong> Shelf-stable vacuum packs that loosen in 2 minutes—ideal for quick stir-fried <em>yaki-udon</em> or soup bowls.
+            </p>
+          </div>
+          <div>
+            <div class="text-dashiGold font-extrabold text-sm uppercase tracking-wider">4. Dashi Soup Base</div>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+              Check if <em>tsuyu</em> (soup base) is included. If not, pick up a bottle of concentrated bonito &amp; kombu udon soup base (<em>mentsuyu</em>).
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-indigoDeep text-slate-300 py-12 rounded-t-[2.5rem]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-white/10 text-amber-300 flex items-center justify-center font-serif font-bold">
+          讃岐
+        </div>
+        <div>
+          <p class="font-bold text-white text-sm">Sanuki Udon Editorial Guide</p>
+          <p class="text-xs text-slate-400">Designed and developed by Mohd Sanusi Ghazalli. Unofficial guide; check prices and hours with each shop.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-5 text-xs font-semibold">
+        <a href="#history" class="hover:text-amber-300 transition">History</a>
+        <a href="#cook" class="hover:text-amber-300 transition">Recipe &amp; Timer</a>
+        <a href="#video" class="hover:text-amber-300 transition">Video</a>
+        <a href="#finder" class="hover:text-amber-300 transition">Shop Map</a>
+        <a href="#buy" class="hover:text-amber-300 transition">Buy Packets</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- INTERACTIVE JAVASCRIPT -->
+  <script src="app.js"></script>
+</body>
+</html>
