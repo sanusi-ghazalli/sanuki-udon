@@ -24,6 +24,16 @@ Learn to cook it to perfection at home or locate authentic dine-in bowls and pac
 - Self-hosted Leaflet, no third-party scripts; location stays in the browser
 - Keyboard support, skip link, reduced-motion support
 
+## Lighthouse (mobile)
+| Metric | Before | After |
+|---|---|---|
+| Performance | 61 | 90 |
+| Accessibility | 88 | 97 |
+| Best Practices | 96 | 100 |
+| SEO | 100 | 100 |
+
+Scores vary slightly between runs.
+
 ## Stack
 HTML, JavaScript, Tailwind CSS 3.4 (precompiled), Leaflet 1.9.4
 
