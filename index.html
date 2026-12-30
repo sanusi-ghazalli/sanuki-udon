@@ -22,10 +22,11 @@
 
 
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="bowl.css" />
 </head>
 <body class="antialiased selection:bg-dashiGold/20 selection:text-indigoAi">
 
-  <a href="#history" class="skip-link">Skip to content</a>
+  <a href="#bowl-builder" class="skip-link">Skip to content</a>
 
   <!-- Toast Notification Container (Replaces alert()) -->
   <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300 max-w-sm">
@@ -52,6 +53,7 @@
 
         <!-- Desktop Links -->
         <div class="hidden lg:flex items-center gap-1 lg:gap-2">
+          <a href="#bowl-builder" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:text-indigoAi hover:bg-indigoAi/5 transition">Build a Bowl</a>
           <a href="#history" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:text-indigoAi hover:bg-indigoAi/5 transition">History &amp; Craft</a>
           <a href="#cook" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:text-indigoAi hover:bg-indigoAi/5 transition">How to Cook</a>
           <a href="#video" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:text-indigoAi hover:bg-indigoAi/5 transition">Video Guide</a>
@@ -71,6 +73,7 @@
 
     <!-- Mobile Dropdown Menu -->
     <div id="mobile-menu" class="hidden lg:hidden bg-washi border-b border-indigoAi/10 px-4 pt-2 pb-5 space-y-1.5 shadow-lg">
+      <a href="#bowl-builder" class="mobile-link block px-4 py-3 rounded-xl text-base font-semibold text-slate-800 hover:bg-indigoAi/5">Build a Bowl</a>
       <a href="#history" class="mobile-link block px-4 py-3 rounded-xl text-base font-semibold text-slate-800 hover:bg-indigoAi/5">History &amp; Craft</a>
       <a href="#cook" class="mobile-link block px-4 py-3 rounded-xl text-base font-semibold text-slate-800 hover:bg-indigoAi/5">How to Cook (Interactive)</a>
       <a href="#video" class="mobile-link block px-4 py-3 rounded-xl text-base font-semibold text-slate-800 hover:bg-indigoAi/5">Video Tutorial</a>
@@ -103,8 +106,7 @@
           </p>
 
           <div class="flex flex-wrap items-center gap-3 sm:gap-4 pt-2">
-            <a href="#cook" class="px-6 py-3.5 rounded-2xl bg-dashiGold hover:bg-amber-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-amber-900/20 transition transform hover:-translate-y-0.5">
-              Start Cooking Guide
+            <a href="#bowl-builder" class="px-6 py-3.5 rounded-2xl bg-dashiGold hover:bg-amber-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-amber-900/20 transition transform hover:-translate-y-0.5">Build Your Bowl
             </a>
             <a href="#finder" class="px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-white font-semibold text-sm sm:text-base transition">
               Find Nearby Shops &amp; Packets
@@ -154,6 +156,27 @@
   </header>
 
   <!-- SECTION 1: HISTORY & CRAFT -->
+  <section id="bowl-builder" class="section-pad">
+    <div class="bowl-wrap">
+      <div><h2 class="font-serif fluid-h2 font-bold text-indigoAi">Build your bowl</h2>
+        <p class="text-slate-600 mt-2">Pick your noodles, temperature and toppings, then cook it with the matching timer.</p>
+        <form id="bowl-form"><fieldset><legend>Noodles</legend><label><input type="radio" name="noodle" value="frozen" checked><span>Frozen</span></label><label><input type="radio" name="noodle" value="precooked"><span>Pre-cooked</span></label><label><input type="radio" name="noodle" value="semidried"><span>Semi-dried</span></label></fieldset><fieldset><legend>Temperature</legend><label><input type="radio" name="temp" value="hot" checked><span>Hot kake</span></label><label><input type="radio" name="temp" value="cold"><span>Cold bukkake</span></label></fieldset><fieldset><legend>Toppings</legend><label><input type="checkbox" name="top" value="negi" checked><span>Spring onion</span></label><label><input type="checkbox" name="top" value="kamaboko" checked><span>Fish cake</span></label><label><input type="checkbox" name="top" value="egg"><span>Onsen egg</span></label><label><input type="checkbox" name="top" value="tempura"><span>Prawn tempura</span></label><label><input type="checkbox" name="top" value="nori"><span>Nori</span></label></fieldset></form></div>
+      <div class="bowl-stage"><svg id="bowl" viewBox="0 0 320 250" role="img" aria-labelledby="bowl-text">
+<g class="steam"><path d="M110 60q-18-20 0-40M160 55q-18-20 0-40M210 60q-18-20 0-40"/></g>
+<path class="pot" d="M25 115h270c0 75-60 120-135 120S25 190 25 115z"/>
+<ellipse class="soup" cx="160" cy="115" rx="135" ry="45"/>
+<g class="noodles"><path d="M70 112q40-35 90 0t90 0M75 126q40-30 85 0t85 0M90 98q35-25 70 0t70 0M95 138q35-25 65 0t65 0"/></g>
+<g data-t="negi" class="negi"><circle cx="130" cy="102" r="6"/><circle cx="145" cy="112" r="6"/><circle cx="125" cy="117" r="6"/></g>
+<g data-t="kamaboko"><path fill="#fff" stroke="#ec6f8c" stroke-width="5" d="M75 122a20 20 0 0 1 40 0zM95 140a20 20 0 0 1 40 0z"/></g>
+<g data-t="egg"><ellipse cx="200" cy="130" rx="27" ry="18" fill="#fff"/><circle cx="200" cy="129" r="10" fill="#f59e0b"/></g>
+<g data-t="tempura"><path stroke="#e2a13b" stroke-width="18" stroke-linecap="round" fill="none" d="M170 100q40-30 75-12"/><path fill="#e8604c" d="M250 90l22-10-6 20z"/></g>
+<g data-t="nori"><path fill="#173d2b" d="M75 45l35 8-10 60-33-12z"/></g></svg>
+        <p id="bowl-text" class="font-bold text-indigoAi" aria-live="polite"></p>
+        <p id="bowl-tip" class="text-sm text-slate-600"></p>
+        <button type="button" id="bowl-cook">Cook this bowl</button></div>
+    </div>
+  </section>
+
   <section id="history" class="section-pad">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="reveal max-w-3xl">
@@ -680,5 +703,6 @@
 
   <!-- INTERACTIVE JAVASCRIPT -->
   <script src="app.js"></script>
+  <script src="bowl.js"></script>
 </body>
 </html>

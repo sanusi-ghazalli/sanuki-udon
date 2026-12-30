@@ -1,11 +1,19 @@
-# Sanuki Udon: history, craft, recipe and shop finder v1.0
+# Sanuki Udon: history, craft, recipe and shop finder v1.2
 
 A responsive one-page info site about thousand-year heritage behind Japan’s most celebrated thick wheat noodle, renowned for its springy chew (koshi), silky surface, and glossy sheen. 
 Learn to cook it to perfection at home or locate authentic dine-in bowls and packets near you. 
 
 **Live site:** https://sanusi-ghazalli.github.io/sanuki-udon/
 
+![Build your bowl](screenshot.png)
+
+## What I solved
+- **Engagement:** a text-heavy page gave visitors little to do, so I built an SVG bowl builder that drives the recipe timer.
+- **Security:** replaced the Tailwind CDN script with compiled CSS and blocked inline scripts with a Content Security Policy.
+- **Usability:** made choices and checklists work by keyboard, with reduced-motion support.
+
 ## Features
+- Build your own bowl, with animated toppings
 - Fluid type and spacing from phone to desktop
 - Recipe with serving scaler, checklist and countdown timer
 - Leaflet map of Kuala Lumpur shops, sorted by your distance

@@ -270,6 +270,34 @@ document.documentElement.classList.add('js');
       showToast('Custom YouTube video loaded!', '🎬');
     });
 
+    // Delegated events: no inline handlers, so the CSP can block inline scripts
+function activate(e) {
+  const item = e.target.closest('[data-check]');
+  if (item) {
+    const done = item.classList.toggle('step-checked');
+    const box = item.querySelector('input[type="checkbox"]');
+    if (box) box.checked = done;
+  }
+  const card = e.target.closest('[data-loc]');
+  if (card) focusLocation(card.dataset.loc);
+}
+document.addEventListener('click', activate);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !mobileMenu.classList.contains('hidden')) { mobileMenuBtn.click(); mobileMenuBtn.focus(); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-check], [data-loc]')) { e.preventDefault(); activate(e); }
+});
+
+// Highlight the section being read
+const spy = new IntersectionObserver((entries) => {
+  entries.filter((en) => en.isIntersecting).forEach((en) => {
+    document.querySelectorAll('nav a[href^="#"]:not(.group)').forEach((a) => {
+      if (a.hash === '#' + en.target.id) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+  });
+}, { rootMargin: '-40% 0px -55% 0px' });
+document.querySelectorAll('header[id], section[id]').forEach((el) => spy.observe(el));
+
     // ==========================================
     // 5. INTERACTIVE LEAFLET MAP & SHOP FINDER
     // ==========================================
@@ -494,30 +522,3 @@ document.documentElement.classList.add('js');
     // Initial render
     renderLocations();
   
-// Delegated events: no inline handlers, so the CSP can block inline scripts
-function activate(e) {
-  const item = e.target.closest('[data-check]');
-  if (item) {
-    const done = item.classList.toggle('step-checked');
-    const box = item.querySelector('input[type="checkbox"]');
-    if (box) box.checked = done;
-  }
-  const card = e.target.closest('[data-loc]');
-  if (card) focusLocation(card.dataset.loc);
-}
-document.addEventListener('click', activate);
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !mobileMenu.classList.contains('hidden')) { mobileMenuBtn.click(); mobileMenuBtn.focus(); }
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-check], [data-loc]')) { e.preventDefault(); activate(e); }
-});
-
-// Highlight the section being read
-const spy = new IntersectionObserver((entries) => {
-  entries.filter((en) => en.isIntersecting).forEach((en) => {
-    document.querySelectorAll('nav a[href^="#"]:not(.group)').forEach((a) => {
-      if (a.hash === '#' + en.target.id) a.setAttribute('aria-current', 'true');
-      else a.removeAttribute('aria-current');
-    });
-  });
-}, { rootMargin: '-40% 0px -55% 0px' });
-document.querySelectorAll('header[id], section[id]').forEach((el) => spy.observe(el));
