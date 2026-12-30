@@ -1,4 +1,5 @@
 document.documentElement.classList.add('js');
+document.getElementById('web-fonts').media = 'all';
     // ==========================================
     // 1. TOAST NOTIFICATION HELPER
     // ==========================================
@@ -114,7 +115,7 @@ document.documentElement.classList.add('js');
       const ingList = document.getElementById('ingredients-list');
       ingList.innerHTML = ingredients.map(item => `
         <li class="flex items-start gap-3 cursor-pointer select-none p-1.5 rounded-xl hover:bg-washi transition" data-check tabindex="0">
-          <input type="checkbox" class="mt-1 w-4 h-4 rounded accent-indigoAi cursor-pointer" />
+          <input type="checkbox" aria-label="${item}" class="mt-1 w-4 h-4 rounded accent-indigoAi cursor-pointer" />
           <span class="step-text text-slate-700">${item}</span>
         </li>
       `).join('');
@@ -384,7 +385,7 @@ document.querySelectorAll('header[id], section[id]').forEach((el) => spy.observe
     const markersById = {};
 
     function createCustomIcon(category) {
-      const color = category === 'dine-in' ? '#1B365D' : '#D97706';
+      const color = category === 'dine-in' ? '#1B365D' : '#B45309';
       const emoji = category === 'dine-in' ? '🍜' : '🛒';
       return L.divIcon({
         className: 'custom-udon-pin',
@@ -430,11 +431,11 @@ document.querySelectorAll('header[id], section[id]').forEach((el) => spy.observe
         const marker = L.marker([loc.lat, loc.lng], { icon: createCustomIcon(loc.category) }).addTo(map);
         marker.bindPopup(`
           <div style="min-width:200px;">
-            <span style="font-size:11px; font-weight:700; color:${isDineIn ? '#1B365D' : '#D97706'}; text-transform:uppercase;">${loc.badge}</span>
+            <span style="font-size:11px; font-weight:700; color:${isDineIn ? '#1B365D' : '#B45309'}; text-transform:uppercase;">${loc.badge}</span>
             <h4 style="font-weight:700; font-size:14px; color:#1B365D; margin:2px 0 4px;">${loc.name}</h4>
             <p style="font-size:12px; color:#4B5563; margin:0 0 6px;">${loc.address}</p>
             <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:600;">
-              <span style="color:#D97706;">${loc.price}</span>
+              <span style="color:#B45309;">${loc.price}</span>
               <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.name + ' ' + loc.address)}" target="_blank" rel="noopener noreferrer" style="color:#1B365D; text-decoration:underline;">Google Maps ↗</a>
             </div>
           </div>
